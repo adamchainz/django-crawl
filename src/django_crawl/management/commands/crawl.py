@@ -345,10 +345,10 @@ class Command(RichCommand):
     def login_superuser(self, client: Client) -> Any:
         if not auth_installed():
             return None
-        User = get_user_model()
+        User: Any = get_user_model()
         user = (
             User._default_manager.filter(is_active=True, is_superuser=True)
-            .order_by(User.USERNAME_FIELD)  # type: ignore[attr-defined]
+            .order_by(User.USERNAME_FIELD)
             .first()
         )
         if user is not None:
@@ -360,14 +360,14 @@ class Command(RichCommand):
             raise CommandError(
                 "Cannot use --login: 'django.contrib.auth' is not installed."
             )
-        User = get_user_model()
-        query = {User.USERNAME_FIELD: username_or_email}  # type: ignore[attr-defined]
+        User: Any = get_user_model()
+        query = {User.USERNAME_FIELD: username_or_email}
         try:
             user = User._default_manager.get(**query)
         except ObjectDoesNotExist:
             user = self.get_user_by_email(User, username_or_email)
         except MultipleObjectsReturned:
-            username_field: str = User.USERNAME_FIELD  # type: ignore[attr-defined]
+            username_field: str = User.USERNAME_FIELD
             raise CommandError(
                 f"Multiple users have {username_field} {username_or_email!r}."
             ) from None
